@@ -1,6 +1,6 @@
 #!/bin/bash
-# AIOS-lite 2.1 —— Linux + 本地 DeepSeek 14B + 联网搜索 + 完整开发环境的裸机系统 init
-# 2.1：增加第二块模型盘 /dev/sdb（ext4 → /mnt/models），自动识别 DeepSeek-R1-Distill-Qwen-14B Q4_K_M
+# AIOS-lite 2.2 —— Linux + 本地 Qwen3.5-9B Q8_0 + 联网搜索 + 完整开发环境的裸机系统 init
+# 2.2：最高强度 9GB 级模型 Qwen3.5-9B Q8_0（9.53GB），沿用单盘第 3 分区 /mnt/models
 
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 export HOME=/root LANG=C.UTF-8 LC_ALL=C.UTF-8 TERM=linux
@@ -48,7 +48,7 @@ try_model() {
   [ "$dev" = "$ROOTDEV" ] && return 1
   if mountpoint -q /mnt/models 2>/dev/null; then return 0; fi
   mount -t ext4 -o noatime "$dev" /mnt/models 2>>"$MERR" || return 1
-  if [ -f "/mnt/models/DeepSeek-R1-Distill-Qwen-14B-Q4_K_M.gguf" ]; then
+  if [ -f "/mnt/models/Qwen3.5-9B-Q8_0.gguf" ]; then
     MODELDEV="$dev"
     return 0
   fi
@@ -117,7 +117,7 @@ dump_diag() {
 }
 
 hostname ai-os 2>/dev/null
-log "modeldisk: $MODELDEV mount=$(mountpoint -q /mnt/models && echo yes || echo no) model=$([ -f /mnt/models/DeepSeek-R1-Distill-Qwen-14B-Q4_K_M.gguf ] && echo yes || echo no)"
+log "modeldisk: $MODELDEV mount=$(mountpoint -q /mnt/models && echo yes || echo no) model=$([ -f /mnt/models/Qwen3.5-9B-Q8_0.gguf ] && echo yes || echo no)"
 log "init start, kernel $(uname -r), root $(findmnt -no SOURCE / 2>/dev/null), boot=$BOOTDEV fat=$(mountpoint -q /mnt/boot && echo mounted || echo NO)"
 dump_diag "early"
 
@@ -214,11 +214,11 @@ printf '\033[2J\033[H' > /dev/tty0 2>/dev/null
   echo "[aios] netdiag: python rc=$RC out=$PR" > /dev/ttyS0 2>/dev/null
 ) &
 
-# 本地推理服务：DeepSeek 14B 优先 mmap（大模型不强制 mlock），失败回退 auto
+# 本地推理服务：Qwen3.5-9B Q8_0 优先 mmap（大模型不强制 mlock），失败回退 auto
 MODEL=/ai/models/qwen2.5-1.5b-instruct-q4_k_m.gguf
 MODES="mlock mmap auto"
-if [ -f /mnt/models/DeepSeek-R1-Distill-Qwen-14B-Q4_K_M.gguf ]; then
-  MODEL=/mnt/models/DeepSeek-R1-Distill-Qwen-14B-Q4_K_M.gguf
+if [ -f /mnt/models/Qwen3.5-9B-Q8_0.gguf ]; then
+  MODEL=/mnt/models/Qwen3.5-9B-Q8_0.gguf
   MODES="mmap auto"
 fi
 log "model: $MODEL"
@@ -247,7 +247,7 @@ done
 dump_diag "after-llama-ready$READY"
 
 # 首次启动无图形自检（结果写串口与 FAT 分区，全程后台验证）
-if [ $READY -eq 1 ] && [ -f /ai/selftest.py ] && [ ! -e /ai/.selftest_v21_ok ]; then
+if [ $READY -eq 1 ] && [ -f /ai/selftest.py ] && [ ! -e /ai/.selftest_v22_ok ]; then
   log "selftest start (headless verification)"
   timeout 480 /usr/bin/python3 /ai/selftest.py >>"$LOG" 2>&1
   log "selftest finished rc=$?"

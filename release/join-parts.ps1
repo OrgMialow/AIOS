@@ -1,9 +1,9 @@
-# AIOS 2.1 GitHub 分卷拼接脚本（Windows PowerShell 5.1+）
+# AIOS 2.2 GitHub 分卷拼接脚本（Windows PowerShell 5.1+）
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
-$prefix = 'AIOS-2.1-USB-Pack.zip.part'
-$out = Join-Path $root 'AIOS-2.1-USB-Pack.zip'
-$expected = '722ff22086103cee3f4b2a5ced62ddf8d8ed61eb4d6ad2df4d06fd9a71c762f9'
+$prefix = 'AIOS-2.2-USB-Pack.zip.part'
+$out = Join-Path $root 'AIOS-2.2-USB-Pack.zip'
+$expected = '75f9a91dbeae20302547517d49705e12994e208f2de7aa3acf6a29929c7eb218'
 if (Test-Path -LiteralPath $out) { Remove-Item -LiteralPath $out -Force }
 $fs = [System.IO.File]::Open($out, [System.IO.FileMode]::CreateNew)
 $buf = New-Object byte[] (8MB)

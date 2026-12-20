@@ -1,11 +1,11 @@
-﻿# AIOS 2.1 USB 整盘写入脚本（Windows）
+﻿# AIOS 2.2 USB 整盘写入脚本（Windows）
 # 用法：右键“以管理员身份运行 PowerShell”，cd 到本目录后：
 #   powershell -NoProfile -ExecutionPolicy Bypass -File .\write-usb.ps1
-# 脚本会列出所有物理磁盘，按提示输入 USB 磁盘编号并确认，然后整盘写入 AIOS-2.1-USB.img。
+# 脚本会列出所有物理磁盘，按提示输入 USB 磁盘编号并确认，然后整盘写入 AIOS-2.2-USB.img。
 [CmdletBinding()]
 param(
   [int]$DiskNumber = -1,
-  [string]$ImagePath = (Join-Path $PSScriptRoot 'AIOS-2.1-USB.img'),
+  [string]$ImagePath = (Join-Path $PSScriptRoot 'AIOS-2.2-USB.img'),
   [switch]$Force
 )
 $ErrorActionPreference = 'Stop'
@@ -49,7 +49,7 @@ if ($disk.Size -eq 0) { throw '这个 USB 设备显示 0 字节（无介质/主�
 
 Write-Host ''
 Write-Host ("目标 U 盘：编号 {0} / {1} / {2:N2} GB" -f $disk.Number, $disk.FriendlyName, ($disk.Size/1GB)) -ForegroundColor Yellow
-Write-Host '警告：接下来会清空这块 U 盘的全部数据，并覆盖为 AIOS 2.1 系统盘！' -ForegroundColor Yellow
+Write-Host '警告：接下来会清空这块 U 盘的全部数据，并覆盖为 AIOS 2.2 系统盘！' -ForegroundColor Yellow
 if (-not $Force) {
   $ans = Read-Host '确认继续请输入大写的 YES'
   if ($ans -ne 'YES') { Write-Host '已取消，没有写入任何数据。'; exit 1 }
@@ -107,7 +107,7 @@ try {
 
 Write-Host ''
 Write-Host '==============================================' -ForegroundColor Green
-Write-Host 'AIOS 2.1 U 盘写入完成并校验通过！' -ForegroundColor Green
+Write-Host 'AIOS 2.2 U 盘写入完成并校验通过！' -ForegroundColor Green
 Write-Host '现在可以安全弹出 U 盘，插到目标电脑从 USB 启动。' -ForegroundColor Green
 Write-Host '如果 Windows 弹窗提示“需要格式化”，请点“取消”，不要格式化！' -ForegroundColor Yellow
 Write-Host '==============================================' -ForegroundColor Green
